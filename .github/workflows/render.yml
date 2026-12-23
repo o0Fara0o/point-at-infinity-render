@@ -113,7 +113,8 @@ jobs:
             TAG="master-${{ inputs.tag_suffix }}"
             BITRATE=256k
           fi
-          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -i audio/mix_gemini.m4a \
+          gh release download "assets-${{ inputs.tag_suffix }}" --pattern mix_gemini.m4a --dir /tmp/aud --clobber
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -i /tmp/aud/mix_gemini.m4a \
             -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a $BITRATE -ar 48000 -t ${{ needs.prepare.outputs.total }} \
             -movflags +faststart -metadata title="نقطهٔ در بینهایت" -metadata artist="هومینا کالکشن" "$OUTFILE"
           ffmpeg -hide_banner -i "$OUTFILE" 2>&1 | head -20 || true
