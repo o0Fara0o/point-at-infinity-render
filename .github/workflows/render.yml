@@ -1,0 +1,123 @@
+name: render-film
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Render mode: preview (360p) or master (1080p)'
+        type: choice
+        options:
+          - preview
+          - master
+        default: preview
+      shards:
+        description: 'Number of parallel render jobs'
+        type: number
+        default: 48
+      tag_suffix:
+        description: 'Release tag suffix (e.g. v2)'
+        type: string
+        default: 'v2'
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.mk.outputs.matrix }}
+      total: ${{ steps.mk.outputs.total }}
+      nframes: ${{ steps.mk.outputs.nframes }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: mk
+        run: |
+          python3 - << 'PYEOF'
+          import json, os
+          txt = open("film/timeline.js", encoding="utf-8").read()
+          tl = json.loads(txt[txt.index("=")+1:].strip().rstrip(";"))
+          total = float(tl["total"])
+          nframes = int(round(total * 30))
+          shards = int("${{ inputs.shards }}")
+          shards = max(1, min(shards, 120))
+          include = []
+          for i in range(shards):
+              include.append({"idx": i, "f0": (nframes * i) // shards, "f1": (nframes * (i + 1)) // shards})
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write("matrix=" + json.dumps({"include": include}) + "\n")
+              f.write(f"total={total:.3f}\n")
+              f.write(f"nframes={nframes}\n")
+          print(f"total={total:.3f}s nframes={nframes} shards={shards}")
+          PYEOF
+
+  render:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright Chromium and check ffmpeg
+        run: |
+          pip install --quiet playwright
+          playwright install --with-deps chromium
+          which ffmpeg && ffmpeg -version | head -1
+      - name: Render assigned frame range
+        env:
+          RENDER_MODE: playwright
+        run: |
+          if [ "${{ inputs.mode }}" = "preview" ]; then OW=640; GLW=640; CRF=22; else OW=1920; GLW=1280; CRF=15; fi
+          mkdir -p parts
+          OUT=$(printf "parts/part_%03d.mp4" "${{ matrix.idx }}")
+          echo "Rendering [$f0, $f1) -> $OUT (ow=$OW glw=$GLW crf=$CRF)" 2>/dev/null || true
+          python render_cloud.py range --f0 ${{ matrix.f0 }} --f1 ${{ matrix.f1 }} --out "$OUT" --ow $OW --glw $GLW --crf $CRF --preset veryfast --threads 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.idx }}
+          path: parts/*.mp4
+          retention-days: 1
+          compression-level: 0
+
+  assemble:
+    needs: [prepare, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+      - name: Concatenate, mux audio, verify and publish to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls parts/*.mp4 | sort > /tmp/files.txt
+          N=$(wc -l < /tmp/files.txt)
+          echo "Downloaded $N chunk files (expected ${{ length(fromJSON(needs.prepare.outputs.matrix).include) }})"
+          : > list.txt
+          for f in $(ls parts/*.mp4 | sort); do echo "file '$(pwd)/$f'" >> list.txt; done
+          if [ "${{ inputs.mode }}" = "preview" ]; then
+            OUTFILE=preview_360p.mp4
+            TAG="preview-${{ inputs.tag_suffix }}"
+            BITRATE=128k
+          else
+            OUTFILE=master_1080p.mp4
+            TAG="master-${{ inputs.tag_suffix }}"
+            BITRATE=256k
+          fi
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -i audio/mix_gemini.m4a \
+            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a $BITRATE -ar 48000 -t ${{ needs.prepare.outputs.total }} \
+            -movflags +faststart -metadata title="نقطهٔ در بینهایت" -metadata artist="هومینا کالکشن" "$OUTFILE"
+          ffmpeg -hide_banner -i "$OUTFILE" 2>&1 | head -20 || true
+          ls -lh "$OUTFILE"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Point at Infinity $TAG" --notes "Cloud render $TAG (نقطهٔ در بینهایت)" --target ${{ github.sha }}
+          gh release upload "$TAG" "$OUTFILE" subtitles_fa.srt --clobber
+          echo "Release URL: https://github.com/${{ github.repository }}/releases/tag/$TAG"
