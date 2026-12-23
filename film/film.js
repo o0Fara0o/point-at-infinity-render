@@ -368,7 +368,7 @@ function sceneCircle(ctx, tl, t){
   const G=C.gold, IV=C.ivory, AM=C.amber;
   if(tl < 24.2){
     const mv = ease(seg(tl, 18.0, 23.6));
-    const cx = lerp(0, -0.40, mv), r = lerp(0.235, 0.165, mv);
+    const cx = lerp(0, -0.34, mv), r = lerp(0.235, 0.165, mv);
     const draw = ease(seg(tl, 1.9, 8.2));
     const head = draw*TAU;
     poly(ctx, toPx(arcPts(cx, 0, r, 0, TAU, 120)), G, 1.2, 0.6, true, 0.22);
@@ -387,14 +387,14 @@ function sceneCircle(ctx, tl, t){
       }
     }
     sparkleRing(ctx, cx, 0, r*1.32, tl, 26, 0.35, G);
-  } else if(tl < 52.3){
-    const cx = -0.40, r = 0.165;
+  } else if(tl < 53.0){
+    const cx = -0.34, r = 0.165;
     const tt = tl - 24.2;
     const step = Math.min(Math.floor(tt/1.62), 17);
     const n = 3*Math.pow(2, step);
     const ro = r/Math.cos(Math.PI/n);
     const rot = 0.035*tl;
-    const env = sstep(24.2, 24.9, tl);
+    const env = fadeIO(tl, 24.2, 53.0, 0.8, 1.2);
     if(n <= 240){
       const pin = [], pout = [];
       for(let k=0;k<=n;k++){ const a = rot + k*TAU/n; pin.push([cx + r*Math.cos(a), r*Math.sin(a)]); }
@@ -412,10 +412,10 @@ function sceneCircle(ctx, tl, t){
       poly(ctx, toPx(arcPts(cx,0,r,0,TAU,160)), G, 2.0, 1.0, true, env);
       poly(ctx, toPx(arcPts(cx,0,r*(1+0.16*easeOut(ph)),0,TAU,120)), IV, 1.3, 0.8, true, 0.45*(1-ph)*env);
     }
-    gtext(ctx, 'π', CX + 0.40*H, CY + 130, 'italic 400 380px Georgia, "Times New Roman", serif', G, { glow: 0.9, a: 0.9*env });
-    gtext(ctx, '۳٫۱۴۱۵۹۲۶۵۳۵۸۹۷۹۳…', CX + 0.40*H, CY + 190, '300 30px Vazirmatn', C.ivory, { align:'center', a: 0.5*env });
-  } else if(tl < 61.4){
-    const env = sstep(52.3, 53.3, tl)*(1-sstep(60.4, 61.4, tl));
+    gtext(ctx, 'π', CX + 0.34*H, CY + 130, 'italic 400 380px Georgia, "Times New Roman", serif', G, { glow: 0.9, a: 0.9*env });
+    gtext(ctx, '۳٫۱۴۱۵۹۲۶۵۳۵۸۹۷۹۳…', CX + 0.34*H, CY + 190, '300 30px Vazirmatn', C.ivory, { align:'center', a: 0.5*env });
+  } else if(tl < 61.8){
+    const env = fadeIO(tl, 52.0, 61.8, 1.2, 1.2);
     const r = 0.215;
     poly(ctx, toPx([[-0.58,0],[0.58,0]]), G, 1.0, 0.5, false, 0.25*env);
     poly(ctx, toPx([[0,-0.34],[0,0.34]]), G, 1.0, 0.5, false, 0.25*env);
@@ -430,11 +430,11 @@ function sceneCircle(ctx, tl, t){
     gdot(ctx, x1, 0, 4, C.teal, 0.7*env);
     gdot(ctx, 0, y1, 4, C.teal, 0.7*env);
     sparkleRing(ctx, 0, 0, r*1.3, tl, 20, 0.3*env, G);
-  } else if(tl < 77.6){
-    const env = sstep(61.4, 62.2, tl)*(1-sstep(76.6, 77.8, tl));
+  } else if(tl < 78.0){
+    const env = fadeIO(tl, 61.0, 78.0, 1.0, 1.4);
     const r = 0.185;
     const sq = lerp(1, 0.015, ease(seg(tl, 61.8, 64.6)));
-    const cx = lerp(-0.5, -0.56, ease(seg(tl, 65.0, 67.4)));
+    const cx = lerp(-0.40, -0.46, ease(seg(tl, 65.0, 67.4)));
     const th = 1.1*tl;
     const ep = [];
     for(let i=0;i<=100;i++){ const a = i/100*TAU; ep.push([cx + r*Math.cos(a)*sq, r*Math.sin(a)]); }
@@ -446,7 +446,7 @@ function sceneCircle(ctx, tl, t){
     gdot(ctx, hx, hy, 7, IV, 0.95*env);
     const wEnv = sstep(66.8, 68.6, tl);
     if(wEnv > 0.002){
-      const x0 = cx, x1 = lerp(cx, 0.80, ease(seg(tl, 67.2, 73.6)));
+      const x0 = cx, x1 = lerp(cx, 0.62, ease(seg(tl, 67.2, 73.6)));
       const k = TAU/0.50, w = 2.2;
       const pts = [];
       for(let i=0;i<=160;i++){ const x = x0 + (x1-x0)*i/160; pts.push([x, r*Math.sin(k*(x-x0) - w*tl)]); }
@@ -454,8 +454,8 @@ function sceneCircle(ctx, tl, t){
       if(x1 > x0+0.02) poly(ctx, toPx([[x0,0],[x0,hy]]), IV, 1.0, 0.5, false, 0.45*wEnv*env);
     }
   } else {
-    const env = sstep(76.6, 78.0, tl);
-    const r = 0.185, cx = -0.56;
+    const env = fadeIO(tl, 76.6, 92.0, 1.4, 3.0);
+    const r = 0.185, cx = -0.46;
     const k = TAU/0.46, w = 2.3;
     const th = w*tl;
     poly(ctx, toPx(arcPts(cx, 0, r, 0, TAU, 120)), G, 1.8, 0.9, true, 0.9*env);
@@ -463,7 +463,7 @@ function sceneCircle(ctx, tl, t){
     poly(ctx, toPx([[cx,0],[px1,py1]]), IV, 1.2, 0.6, false, 0.8*env);
     gdot(ctx, px1, py1, 6, IV, 0.95*env);
     gdot(ctx, cx, 0, 4, G, 0.85*env);
-    const xEnd = 0.82;
+    const xEnd = 0.62;
     const pts = [];
     for(let i=0;i<=220;i++){ const x = cx + (xEnd-cx)*i/220; pts.push([x, r*Math.sin(k*(x-cx) - th)]); }
     poly(ctx, toPx(pts), G, 1.9, 0.95, false, 0.95*env);
@@ -473,7 +473,7 @@ function sceneCircle(ctx, tl, t){
     poly(ctx, toPx([[xd,0],[xd,yd]]), C.teal, 1.0, 0.5, false, 0.4*env);
     gdot(ctx, xd, yd, 8, IV, 0.98*env);
     gdot(ctx, xd, yd, 16, G, 0.25*env);
-    poly(ctx, toPx([[cx-0.22,0],[xEnd+0.02,0]]), G, 1.0, 0.4, false, 0.22*env);
+    poly(ctx, toPx([[cx-0.06,0],[xEnd+0.04,0]]), G, 1.0, 0.4, false, 0.22*env);
     sparkleRing(ctx, cx, 0, r*1.36, tl, 16, 0.3*env, G);
   }
 }
@@ -539,15 +539,12 @@ function sceneMachine(ctx, tl, t){
   if(tl >= 41.8) return;
   const env = 1 - sstep(40.2, 41.5, tl);
   const N = COLLATZ.length;
-  const X = i => lerp(-0.80, 0.78, i/(N-1));
-  const Y = v => lerp(-0.32, 0.25, Math.log2(v)/Math.log2(9232));
+  const X = i => lerp(-0.62, 0.62, i/(N-1));
+  const Y = v => lerp(-0.26, 0.22, Math.log2(v)/Math.log2(9232));
   const pts = COLLATZ.map((v,i)=>[X(i), Y(v)]);
-  for(let k=0;k<=13;k++){ const y = Y(Math.pow(2,k)); poly(ctx, toPx([[-0.82,y],[0.80,y]]), C.gold, 0.8, 0.35, false, 0.07*env); }
-  let kf;
-  if(tl < 9.4) kf = 0;
-  else if(tl < 14.6) kf = lerp(0, 5, ease(seg(tl, 9.4, 14.6)));
-  else kf = lerp(5, N-1, ease(seg(tl, 14.6, 25.4)));
-  if(kf >= N-1) poly(ctx, toPx(pts), C.gold, 1.4, 0.6, false, 0.28*env);
+  for(let k=0;k<=13;k++){ const y = Y(Math.pow(2,k)); poly(ctx, toPx([[-0.65,y],[0.65,y]]), C.gold, 0.8, 0.35, false, 0.08*env); }
+  const kf = lerp(0, N-1, ease(seg(tl, 0.8, 19.0)));
+  poly(ctx, toPx(pts), C.gold, 1.3, 0.5, false, 0.22*env);
   if(kf > 0.01){
     const ki = Math.floor(kf), kfr = kf - ki;
     const shown = pts.slice(0, ki+1);
@@ -569,7 +566,7 @@ function sceneMachine(ctx, tl, t){
   }
   const cEnv = sstep(20.3, 21.6, tl)*env;
   if(cEnv > 0.002 && kf > N-2){
-    const ccx = 0.58, ccy = 0.15, cr = 0.058;
+    const ccx = 0.48, ccy = 0.14, cr = 0.052;
     poly(ctx, toPx(arcPts(ccx, ccy, cr, 0, TAU, 40)), C.gold, 1.4, 0.8, true, 0.75*cEnv);
     for(let k=0;k<3;k++){
       const a0 = tl*1.15 + k*TAU/3 + 0.5, a1 = a0 + 1.35;
@@ -949,7 +946,7 @@ function sceneMind(ctx, tl, t){
   if(thEnv > 0.002){
     for(let i=0;i<220;i++){
       const h1 = frac(Math.sin(i*12.9898+2.2)*43758.5453), h2 = frac(Math.sin(i*78.233+7.7)*43758.5453);
-      gdot(ctx, (h1-0.5)*1.6, (h2-0.5)*0.74, 1.3, G, 0.22*thEnv);
+      gdot(ctx, (h1-0.5)*1.4, (h2-0.5)*0.74, 1.6, G, 0.38*thEnv);
     }
     const cols = [G, TLc, VI, C.rose];
     for(const q of THOUGHTS){
@@ -957,7 +954,7 @@ function sceneMind(ctx, tl, t){
       const col = cols[q.c];
       if(age < 0){
         // not yet born: dim waiting star
-        gdot(ctx, q.x, q.y, q.sz*0.34, col, 0.26*thEnv);
+        gdot(ctx, q.x, q.y, q.sz*0.5, col, 0.5*thEnv);
         continue;
       }
       // born thought lingers as a faint constellation star
@@ -1337,7 +1334,7 @@ function mandel(tl, t){
   const width = 1.25 / Math.pow(10, 4.2*pz);
   const mv = ease(seg(p, 0.0, 0.35));
   const cx = lerp(-0.62, -0.743643887037151, mv);
-  const cy = lerp(0.05, 0.13182590420533, mv);
+  const cy = lerp(0.0, 0.13182590420533, mv);
   return [1, [cx, cy, width, 0], [Math.round(160 + 380*pz), 1.0, tl*0.20, 1.0]];
 }
 function aeonLight(tl, t){
@@ -1403,11 +1400,12 @@ function glPlanFor(t, mode, ch, tl){
     if(tl < 63.2) return { a: aeonLight(tl, t), time: t };
     if(tl < 64.6){ return { a: aeonLight(tl, t), b: aeonCosmos(tl, t), k: ease(seg(tl, 63.2, 64.6)), time: t }; }
     if(tl < 88.4) return { a: aeonCosmos(tl, t), time: t };
-    if(tl < 89.9){ return { a: aeonCosmos(tl, t), b: [0,[0,1,0,0],[0.55,0,0.001,1]], k: ease(seg(tl, 88.4, 89.9)), time: t }; }
-    return dust(0.55);
+    const rem = [0, [0.34*(1+0.15*Math.sin(t*0.9)), 0.85, 0.26, 0.3], [0.7, 0, 0.001, 1]];
+    if(tl < 89.9){ return { a: aeonCosmos(tl, t), b: rem, k: ease(seg(tl, 88.4, 89.9)), time: t }; }
+    return { a: rem, time: t };
   }
   if(id === 'mind'){
-    const core = sstep(69.0, 77.0, tl)*0.92;
+    const core = 0.30 + 0.05*Math.sin(t*0.7) + sstep(69.0, 77.0, tl)*0.62;
     const qw = 1 - sstep(80.8, 82.0, tl);
     return { a: [0, [core, 1.0, 0, 0.5], [0.5, 0, 0.001, qw]], time: t };
   }
@@ -1620,53 +1618,20 @@ function findSegment(t){
   return { mode: 'card', ch: TL.chapters[TL.chapters.length-1], tl: TL.card_sec*0.5 };
 }
 
-// ------------------------------------------------------------ pro camera + atmosphere
-const CAM_P = 13.0;
-const _camKeys = new Map();
-function camKey(k){
-  let v = _camKeys.get(k);
-  if(!v){
-    const r = mulberry((Math.imul(k, 2654435761) ^ 0x9e3779b9) >>> 0);
-    const pick = (lo, hi)=> lo + (hi-lo)*r();
-    v = { dz: pick(-0.10, 0.13), rot: pick(-0.040, 0.040), vx: pick(-155, 155), vy: pick(-95, 95) };
-    if(k % 2 === 0) v.dz = pick(0.02, 0.14); else v.dz = pick(-0.11, 0.0);
-    _camKeys.set(k, v);
-  }
-  return v;
-}
-function cr(p0, p1, p2, p3, u){
-  const u2 = u*u, u3 = u2*u;
-  return 0.5*((2*p1) + (-p0+p2)*u + (2*p0-5*p1+4*p2-p3)*u2 + (-p0+3*p1-3*p2+p3)*u3);
-}
+// ------------------------------------------------------------ centered pro camera
+// Smooth continuous push/pull + subtle roll. Zero pan keeps every composition framed and unclipped.
 function cameraAt(t){
-  const k = Math.floor(t / CAM_P);
-  const u = (t - k*CAM_P) / CAM_P;
-  const a = camKey(k-1), b = camKey(k), c = camKey(k+1), d = camKey(k+2);
-  const uu = lerp(u, u*u*u*(u*(u*6-15)+30), 0.35);
-  let z = 1.15 + cr(a.dz, b.dz, c.dz, d.dz, uu);
-  let rot = cr(a.rot, b.rot, c.rot, d.rot, uu);
-  let vx = cr(a.vx, b.vx, c.vx, d.vx, uu);
-  let vy = cr(a.vy, b.vy, c.vy, d.vy, uu);
-  z += 0.005*Math.sin(t*0.53) + 0.003*Math.sin(t*1.21 + 0.7);
-  rot += 0.0018*Math.sin(t*0.41 + 1.1) + 0.0007*Math.sin(t*1.9);
-  vx += 5.0*Math.sin(t*0.37) + 2.2*Math.sin(t*1.13 + 2.0);
-  vy += 4.0*Math.cos(t*0.31) + 1.8*Math.sin(t*0.97 + 0.5);
-  z = clamp(z, 1.03, 1.38);
-  rot = clamp(rot, -0.07, 0.07);
-  vx = clamp(vx, -230, 230);
-  vy = clamp(vy, -145, 145);
-  return { z, rot, vx, vy };
+  const z = 1.10 + 0.032*Math.sin(t*0.11) + 0.018*Math.sin(t*0.23 + 1.2);
+  const rot = 0.016*Math.sin(t*0.083 + 0.5) + 0.006*Math.sin(t*0.19);
+  return { z: clamp(z, 1.05, 1.15), rot, vx: 0, vy: 0 };
 }
 function applyCamera(ctx, cam){
   const c = Math.abs(Math.cos(cam.rot)), s = Math.abs(Math.sin(cam.rot));
-  const m = 8;
-  const zX = ((W*0.5)*c + (H*0.5)*s) / Math.max(10, CX - m - Math.abs(cam.vx));
-  const zY = ((W*0.5)*s + (H*0.5)*c) / Math.max(10, CY - m - Math.abs(cam.vy));
-  const z = Math.max(cam.z, zX, zY);
+  const z = Math.max(cam.z, ((W*0.5)*c + (H*0.5)*s)/(CX - 6), ((W*0.5)*s + (H*0.5)*c)/(CY - 6));
   ctx.translate(CX, CY);
   ctx.rotate(cam.rot);
   ctx.scale(z, z);
-  ctx.translate(-(CX + cam.vx), -(CY + cam.vy));
+  ctx.translate(-CX, -CY);
   return z;
 }
 
@@ -1699,7 +1664,7 @@ function renderAt(t){
   t = clamp(t, 0, TL.total - 1/30);
   const sg = findSegment(t);
   const cam = cameraAt(t);
-  CUR_PAR = [-cam.vx / H * 0.55, cam.vy / H * 0.55];
+  CUR_PAR = [cam.rot * 0.4, 0];
   const plan = glPlanFor(t, sg.mode, sg.ch, sg.tl);
   glDraw(plan);
 

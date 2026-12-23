@@ -101,10 +101,10 @@ vec3 scMandel(vec2 p){
   if(m2 > 512.0){
     float sm = it + 1.0 - log2(max(log2(m2)*0.5, 1.0));
     float k = clamp(sm / float(maxI), 0.0, 1.0);
-    float tt = clamp(0.18 + 0.82*pow(k, 0.52), 0.0, 1.0);
+    float tt = clamp(pow(k, 0.42), 0.0, 1.0);
     float band = 0.5 + 0.5*sin(6.28318*(log(sm+2.0)*2.6 + uQ.z));
     vec3 pc = mpal(tt);
-    pc *= 0.50 + 0.90*pow(tt, 1.9);
+    pc *= (0.25 + 1.05*pow(tt, 1.5)) * smoothstep(0.015, 0.26, k);
     pc *= 0.80 + 0.26*band;
     float trg = exp(-trap*trap*5.0);
     col = pc * uQ.y * uQ.w + mix(vec3(1.0,0.72,0.36), vec3(0.55,0.85,0.95), 0.5+0.5*sin(sm*0.07)) * trg * 0.24 * uQ.y * uQ.w;
