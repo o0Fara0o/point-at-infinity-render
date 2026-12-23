@@ -101,7 +101,7 @@ jobs:
         run: |
           ls parts/*.mp4 | sort > /tmp/files.txt
           N=$(wc -l < /tmp/files.txt)
-          echo "Downloaded $N chunk files (expected ${{ length(fromJSON(needs.prepare.outputs.matrix).include) }})"
+          echo "Downloaded $N chunk files"
           : > list.txt
           for f in $(ls parts/*.mp4 | sort); do echo "file '$(pwd)/$f'" >> list.txt; done
           if [ "${{ inputs.mode }}" = "preview" ]; then
